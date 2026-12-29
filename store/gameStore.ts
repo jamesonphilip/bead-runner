@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { recordScore } from '../systems/progress';
 
 export interface DefectEvent {
   type: 'porosity' | 'undercut' | 'cold_lap' | 'burn_through' | 'stick' | 'incomplete_fusion';
@@ -29,7 +30,7 @@ export interface WeldState {
   beadSegments: BeadSegment[];
   defects: DefectEvent[];
   currentLevel: string;
-  completedLevels: Record<string, number>; // levelId -> score
+  completedLevels: Record<string, number>; // levelId -> best score
   arcStruck: boolean;
   stickEvent: boolean;
   burnThroughEvent: boolean;
@@ -90,7 +91,7 @@ export const useGameStore = create<WeldState & GameActions>((set) => ({
   updateHeat: (heatMap) => set({ heatMap }),
   setCurrentLevel: (currentLevel) => set({ currentLevel }),
   completeLevel: (id, score) =>
-    set((s) => ({ completedLevels: { ...s.completedLevels, [id]: score } })),
+    set((s) => ({ completedLevels: recordScore(s.completedLevels, id, score) })),
   resetWeld: () =>
     set({
       isWelding: false,

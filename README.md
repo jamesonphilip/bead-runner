@@ -10,17 +10,19 @@ A mobile welding simulation game built with React Native + Expo. Learn real weld
 - **Travel speed** is how fast you move across
 - Goal: lay a solid green bead across the full joint — green means both arc and speed are correct
 - After welding, wire brush the slag off before inspection
-- Score is graded on coverage, consistency, fusion, defects, and clean run
+- Score is out of 100: joint coverage 35%, bead consistency 20%, fusion 20%, defects 15%, clean run 10%
+- Pass a job to unlock the next one. The job board keeps your best score, so a bad replay never locks a job you already opened
+- Scores last until the app is closed; they are not saved to the device yet
 
 ## Levels
 
-| # | Job | Process | Metal | Difficulty |
-|---|-----|---------|-------|-----------|
-| 1 | Scrap Yard | SMAW (Stick) | Mild Steel Thick | ★ |
-| 2 | Auto Body Shop | MIG | Mild Steel Thin | ★★ |
-| 3 | Fabrication Factory | FCAW | Structural Steel | ★★★ |
-| 4 | Pipe Yard | TIG | Stainless Steel Pipe | ★★★★ |
-| 5 | Underwater Rig | WET SMAW | Stainless Steel | ★★★★★ |
+| # | Job | Process | Metal | Difficulty | To pass |
+|---|-----|---------|-------|-----------|---------|
+| 1 | Scrap Yard | SMAW (Stick) | Mild Steel Thick | ★ | 70 |
+| 2 | Auto Body Shop | MIG | Mild Steel Thin | ★★ | 70 |
+| 3 | Fabrication Factory | FCAW | Structural Steel | ★★★ | 70 |
+| 4 | Pipe Yard | TIG | Stainless Steel Pipe | ★★★★ | 75 |
+| 5 | Underwater Rig | WET SMAW | Stainless Steel | ★★★★★ | 80 |
 
 ## Tech Stack
 
@@ -45,17 +47,21 @@ components/
   BrushingCanvas.tsx — wire brush mini-game
   ReportCard.tsx     — post-run bead report
   AmperageSlider.tsx — amperage control
-  ElectrodeSelector.tsx
+  ElectrodeSelector.tsx — filler choice for the job's process
 systems/
   heatSimulation.ts  — gaussian heat spread + heatToColor
   defectDetector.ts  — defect detection per tick
   scoring.ts         — score calculation
+  progress.ts        — best scores and job unlocking
   beadRenderer.ts    — bead width + color
 data/
   levels.ts          — level configs
   metals.ts          — metal thermal properties
+  electrodes.ts      — electrode and wire specs
 store/
   gameStore.ts       — Zustand store
+tests/
+  progress.test.mjs  — tests for best scores and unlocking
 ```
 
 ## Running
@@ -66,6 +72,14 @@ npx expo start
 ```
 
 Scan the QR code with Expo Go on iOS or Android.
+
+## Tests
+
+```bash
+npm test
+```
+
+Uses Node's built-in test runner, so there is nothing extra to install. Needs Node 22.18 or newer, which can load the TypeScript files directly.
 
 ## Made by
 

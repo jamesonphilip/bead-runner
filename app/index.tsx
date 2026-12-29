@@ -11,6 +11,7 @@ import {
 import { router } from 'expo-router';
 import { LEVELS } from '../data/levels';
 import { useGameStore } from '../store/gameStore';
+import { isLevelUnlocked } from '../systems/progress';
 
 const PROCESS_COLORS: Record<string, string> = {
   SMAW: '#FF8C00',
@@ -25,13 +26,6 @@ const DIFF_LABELS = ['', '★', '★★', '★★★', '★★★★', '★★�
 export default function MainMenu() {
   const completedLevels = useGameStore((s) => s.completedLevels);
   const setCurrentLevel = useGameStore((s) => s.setCurrentLevel);
-
-  const isUnlocked = (index: number) => {
-    if (index === 0) return true;
-    const prev = LEVELS[index - 1];
-    const prevScore = completedLevels[prev.id] ?? 0;
-    return prevScore >= prev.passingScore;
-  };
 
   const handleLevelPress = (levelId: string) => {
     setCurrentLevel(levelId);
@@ -60,7 +54,7 @@ export default function MainMenu() {
         </View>
 
         {LEVELS.map((level, i) => {
-          const unlocked = isUnlocked(i);
+          const unlocked = isLevelUnlocked(LEVELS, completedLevels, i);
           const score = completedLevels[level.id];
           const passed = score !== undefined && score >= level.passingScore;
           const processColor = PROCESS_COLORS[level.process] ?? '#888';
